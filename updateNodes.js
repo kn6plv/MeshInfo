@@ -158,6 +158,37 @@ async function readNode(name) {
                 timeouts++;
             }
         }
+        try {
+            const ac = new AbortController();
+            setTimeout(() => ac.abort(), FETCH_TIMEOUT);
+            const req = await fetch(`http://${name}.local.mesh/cgi-bin/sysinfo.json?link_info=1`, { signal: ac.signal });
+            const v = await req.json();
+            console.log(`${name}: success`);
+            resolve(v);
+            return;
+        }
+        catch (e) {
+            Log('failed 80', name, e);
+            if (e.name === 'AbortError') {
+                timeouts++;
+            }
+        }
+        try {
+            const ac = new AbortController();
+            setTimeout(() => ac.abort(), FETCH_TIMEOUT);
+            const req = await fetch(`http://${name}.local.mesh:8080/cgi-bin/sysinfo.json?link_info=1`, { signal: ac.signal });
+            const v = await req.json();
+            console.log(`${name}: success`);
+            resolve(v);
+            return;
+        }
+        catch (e) {
+            console.log(`${name}: failed`);
+            Log('failed 8080', name, e);
+            if (e.name === 'AbortError') {
+                timeouts++;
+            }
+        }
         resolve(timeouts > 0 ? "timeout" : "fail");
     });
 }
